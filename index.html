@@ -84,6 +84,8 @@ body.phone #lvl #lvlList,body.phone #lvl .crow{display:none}body.phone #lvl.open
 #btnSpy,#btnFest,#btnNuke{display:none!important}
 .tmr{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 9px;border-radius:20px;background:#ffffff14;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;vertical-align:middle}
 .tmr.warn{background:#e65a4f;color:#fff;animation:tmPulse .5s ease-in-out infinite alternate}@keyframes tmPulse{to{transform:scale(1.08)}}
+.mpcode{font-size:38px;font-weight:900;letter-spacing:.18em;color:var(--gold);margin:2px 0 10px;font-variant-numeric:tabular-nums}
+.mpseat{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #ffffff12}.mpseat .chip{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}.mpseat small{margin-left:auto}.mpseat.empty{opacity:.6}
 .hidden{display:none!important}
 .wrap{display:flex;gap:10px;padding:0 8px 12px;align-items:flex-start;justify-content:center;flex-wrap:wrap;margin:0 auto}
 #boardWrap{width:min(calc(100vw - 16px),calc((100vh - 56px)*1.1653));aspect-ratio:18.5/15.8765;background:#10141c;border-radius:8px;overflow:hidden;box-shadow:0 10px 34px #000a;flex:none;position:relative}
@@ -603,13 +605,22 @@ body.phone #music .box{padding:12px;max-height:94dvh}body.phone .mmc{height:27px
   <input id="frUrl" readonly style="width:100%;font-size:14px;padding:10px;border-radius:10px;border:1px solid #ffffff33;background:#0003;color:var(--ink);text-align:center">
   <div class="acrow" style="margin-top:8px"><button id="frCopy" class="primary"></button><button id="frSend" class="hidden"></button></div><p id="frMsg" class="muted" style="min-height:1em"></p>
   <div id="frList" style="text-align:left"></div><p style="text-align:right;margin:10px 0 0"><button id="frX"></button></p></div></div>
+<div id="mp" class="modal hidden" style="z-index:74"><div class="box" style="max-width:460px;text-align:center"><h2 id="mpT">🌐 Play online</h2>
+  <div id="mpPick"><p id="mpIntro" class="muted" style="font-size:13.5px"></p><button id="mpNew" class="primary big" style="width:100%"></button>
+    <div class="acf" style="flex-direction:row;margin-top:12px"><input id="mpCode" maxlength="6" autocomplete="off" style="flex:1;text-transform:uppercase;letter-spacing:.2em;text-align:center"><button id="mpGo"></button></div>
+    <p id="mpSetNote" class="muted" style="font-size:12px"></p></div>
+  <div id="mpLobby" class="hidden"><div class="muted" id="mpCodeL" style="font-size:12px;letter-spacing:.2em;text-transform:uppercase"></div><div id="mpRoomCode" class="mpcode"></div>
+    <div class="acrow"><button id="mpCopy" class="primary"></button><button id="mpSend" class="hidden"></button></div><p id="mpSetS" class="muted" style="font-size:12.5px"></p>
+    <div id="mpSeats" style="text-align:left"></div><p id="mpWait" class="muted" style="font-size:13px"></p>
+    <div class="acrow"><button id="mpStart" class="primary big hidden"></button><button id="mpLeave" class="small"></button></div></div>
+  <p id="mpErr" style="color:#ffb3a8;min-height:1em;margin:8px 0 0"></p><p style="margin:4px 0 0"><button id="mpX" class="small">✕</button></p></div></div>
 <div id="updBar" class="hidden"><span id="updTxt"></span><button id="updGo" class="primary small"></button><button id="updX" class="small">✕</button></div>
 <!-- menu -->
 <div id="start" class="modal"><div id="menuMap"></div><div id="menuShade"></div>
 <div id="welcome" class="box wbox hidden"><button id="wChip" class="wchip" title="Account"></button>
   <div class="logo"><span class="l1">CAPITAL</span><span class="l2">WARS</span></div><div class="tagl">CIVILIZATION · HEX EDITION</div>
   <p id="wTag" class="muted"></p><p id="wInv" class="winv hidden"></p>
-  <div class="wgrid"><button id="wPlay" class="primary big"></button><button id="wLearn"></button><button id="wLb"></button><button id="wFr"></button><button id="wSign"></button><button id="wSet"></button><button id="wPro"></button></div>
+  <div class="wgrid"><button id="wPlay" class="primary big"></button><button id="wOnline" class="big"></button><button id="wLearn"></button><button id="wLb"></button><button id="wFr"></button><button id="wSign"></button><button id="wSet"></button><button id="wPro"></button></div>
 </div><div class="box mbox">
   <div class="hero"><button id="btnResume" class="small hidden" style="position:absolute;right:0;top:0">Back to game ✕</button><button id="profChip" title="Your profile: avatar, name, empire and stats"></button>
     <div class="logo"><span class="l1">CAPITAL</span><span class="l2">WARS</span></div>
@@ -786,7 +797,7 @@ body.phone #music .box{padding:12px;max-height:94dvh}body.phone .mmc{height:27px
 
 <script>
 // ================= geometry: HEX board (pointy-top hexagons, every odd row shifted half a tile right) =================
-let N=18,SZ=N*N;const ME=1;
+let N=18,SZ=N*N;let ME=1;   // your player number (in online rooms it is your seat)
 const idx=(r,c)=>r*N+c,rOf=i=>Math.floor(i/N),cOf=i=>i%N,inB=(r,c)=>r>=0&&r<N&&c>=0&&c<N;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // with many empires the computer turns play faster so a round does not drag
@@ -4272,9 +4283,10 @@ function startTurn(){
   if(checkWin()){render();return}
   const st=pstats(p);
   G.phase='reinforce';G.toPlace=Math.min(3,st.stable)+(has(p,'conscription')&&st.stable>0?1:0);
-  if(isHuman(p)){sfx('turn');banner(`Round ${G.round} · ${fmtYear(yearNow())} · your turn`);addLog(`— Round ${G.round} (${fmtYear(yearNow())}): +${inc.gold} gold, +${inc.infl} influence —`);const un=st.ks.filter(k=>G.stab[k]<50).length;if(un)addLog(`⚠ ${un} of your capitals are in unrest`)}
+  if(isHuman(p)){if(!MP.on||p===ME){sfx('turn');banner(`Round ${G.round} · ${fmtYear(yearNow())} · your turn`)}addLog(`— Round ${G.round} (${fmtYear(yearNow())}): +${inc.gold} gold, +${inc.infl} influence —`);const un=st.ks.filter(k=>G.stab[k]<50).length;if(un)addLog(`⚠ ${un} of your capitals are in unrest`)}
   if(G.toPlace===0||!validPlacements(G.board,p).length){G.toPlace=Math.max(0,G.toPlace);beginActions()}
   render();
+  if(isHuman(p)&&MP.on&&p!==ME){mpHandoff();return}
   if(isHuman(p)){openingCine(p,()=>prologue(p,()=>wxReport(p,()=>askConvert(p,()=>maybeEvent(p,()=>{G.wxHold=0;showOffers()})))))}
   else{aiEvent(p);aiTurn(p)}
 }
@@ -4638,7 +4650,7 @@ function learnOpen(){const n=LESSONS.filter(l=>LEARN.seen[l.id]).length,pct=Math
   $('learn').classList.remove('hidden')}
 function noStab(){if(!G||!G.stab)return;for(let k=0;k<G.stab.length;k++)G.stab[k]=100;if(G.rel)for(let k=0;k<G.rel.length;k++)if(G.rel[k])G.rel[k]=G.rel[k].map((v,f)=>f===0?100:0)}
 function render(){
-  noStab();
+  noStab();if(typeof MP!=='undefined'&&MP.on)mpRendered();
   if(!G)return;
   weatherBeat();try{achCheck()}catch(e){}if(G.cineQ&&G.cineQ.length&&!CINE.busy)setTimeout(cinePump,60);
   updateContact();
@@ -4658,13 +4670,13 @@ function render(){
       <div class="psub" title="${q!==ME&&G.traits&&G.traits[q].length?esc(leaderName(q)+': '+G.traits[q].map(t=>TRAITS[t].n).join(', ')):''}">${q===ME?'':PERS[G.pers[q]]+(G.traits&&G.traits[q]&&G.traits[q].length?' · '+TRAITS[G.traits[q][0]].n:'')+' · '}${eraLabel(q)}${adaptOf(q)?` · <span title="${ADAPT[adaptOf(q)].d}">${ADAPT[adaptOf(q)].e} ${ADAPT[adaptOf(q)].n}</span>`:''}</div>${mo?`<div class="pmood">${mo[0]} ${mo[1]} toward you</div>`:''}
       <div class="pst">Capitals <b>${st.caps}</b></div><div class="pst">Dots <b>${st.dots}</b></div>
       <div class="pst">Gold <b>${G.gold[q]}</b></div><div class="pst">Influence <b title="${TW()?'Total war: influence no longer wins the game':''}">${G.infl[q]}${TW()?' ☠':' / '+iw()}</b></div>${q===ME?`<div class="pst" style="grid-column:1/-1" title="${foodProd(q).toFixed(0)} rations made, ${foodEat(q)} eaten each round">Food <b><span style="color:${foodBal(q)<0?'#e65a4f':'var(--green)'}">${foodBal(q)>=0?'+':''}${foodBal(q).toFixed(0)}</span> · 🍞 ${Math.round(G.food[q]||0)}</b></div>`:''}<div class="pst" style="grid-column:1/-1">Pollution <b style="color:${G.poll[q]>=60?'#e65a4f':G.poll[q]>=30?'#e0ad4a':'inherit'}">${Math.round(G.poll[q])}</b>${G.topP===q?' <span style="color:#e65a4f">☣ worst polluter</span>':''}</div></div>`}).join('');
-  const p=G.turn,human=isHuman(p)&&!UI.aiBusy&&!UI.busy&&!G.over;
+  const p=G.turn,human=isHuman(p)&&!UI.aiBusy&&!UI.busy&&!G.over&&(!MP.on||p===ME);
   const ph=document.getElementById('phase'),hint=document.getElementById('hint'),pips=document.getElementById('pips');
   if(G.over){ph.textContent='Game over';hint.textContent=G.over.why;pips.innerHTML=''}
   else if(G.spectate&&!isHuman(p)){ph.textContent=`👁 Spectating · Round ${G.round} · ${fmtYear(yearNow())}${TW()?' · ☠ Total war':''} · ${SGLYPH[seasonOf(G.round)]} ${seasonOf(G.round)} · ${nm(p)}`;hint.textContent='You were eliminated. The game keeps playing out; press Speed up to skip ahead.';pips.innerHTML=''}
   else{
     ph.textContent=`Round ${G.round} · ${fmtYear(yearNow())}${TW()?' · ☠ Total war':''} · ${SGLYPH[seasonOf(G.round)]} ${seasonOf(G.round)}${G.rain?' 🌧 Rain':''} · ${nm(p)} · ${G.phase==='reinforce'?'Reinforce':'Action'}`;
-    if(!isHuman(p))hint.textContent=`${nm(p)} is playing…`;
+    if(!isHuman(p)||(MP.on&&p!==ME))hint.textContent=`${nm(p)} is playing…`;
     else if(G.phase==='action'&&pstats(ME).caps===0&&UI.sel>=0&&G.board[UI.sel]===ME&&G.kinds[UI.sel]!=='p')hint.textContent=foundWhy(ME,UI.sel);
     else if(G.phase==='action'&&pstats(ME).caps===0&&UI.sel<0)hint.textContent='🏛 BUILD YOUR FIRST CITY — Step 1: tap one of your units (the dots near you). Step 2: press the glowing Found capital button (free, 1 action). That tile becomes a 2x2 city inside a 4x4 zone and you get 2 extra soldiers. A spot next to a river or lake gives a fresh-water bonus.'+(adaptOf(ME)?` Your people are ${ADAPT[adaptOf(ME)].e} ${ADAPT[adaptOf(ME)].n}: ${ADAPT[adaptOf(ME)].d}`:'');
     else if(G.phase==='reinforce')hint.textContent=`Tap a green marker to deploy (${G.toPlace} left). Pick a unit below if you have unlocked any. To found a new capital, press Finish Deploying first: founding needs an action.`;
@@ -4682,8 +4694,8 @@ function render(){
   }else{ub.classList.add('hidden');if(!kindOK(ME,UI.unit))UI.unit=''}
   document.getElementById('btnRecruit').classList.toggle('hidden',!(human&&G.phase==='reinforce'));
   document.getElementById('btnRecruit').disabled=!(G.extra<2&&G.gold[ME]>=recruitCost(ME));document.getElementById('btnRecruit').textContent=`Recruit +1 (${recruitCost(ME)} gold)`;
-  document.getElementById('btnDonePlace').style.display=G.phase==='reinforce'&&!G.over&&!G.spectate?'':'none';
-  document.getElementById('btnEnd').style.display=G.phase==='action'&&!G.over&&!G.spectate?'':'none';
+  document.getElementById('btnDonePlace').style.display=G.phase==='reinforce'&&!G.over&&!G.spectate&&(!MP.on||G.turn===ME)?'':'none';
+  document.getElementById('btnEnd').style.display=G.phase==='action'&&!G.over&&!G.spectate&&(!MP.on||G.turn===ME)?'':'none';
   {const bn=Object.values(G.boost[ME]).reduce((a,b)=>a+b,0);document.getElementById('btnBoost').textContent=bn?`Boosters (${bn})`:'Boosters';document.getElementById('btnBoost').style.display=G.spectate?'none':''}
   {const sp=document.getElementById('btnSpeed');if(sp){sp.classList.toggle('hidden',!(G.spectate&&!G.over));sp.textContent=UI.fast?'▶ Normal speed':'⏩ Speed up'}}
   {const fd=document.getElementById('btnFound');if(fd){const show=human&&G.phase==='action'&&!G.over&&UI.sel>=0&&G.board[UI.sel]===ME&&G.kinds[UI.sel]!=='p';fd.classList.toggle('hidden',!show);if(show){const c=foundCost(ME);fd.textContent=`🏛 Found capital (${c?c+'g':'free'})`;fd.disabled=!canFound(ME,UI.sel);if(fd.disabled)fd.textContent='🏛 Can\'t found here';fd.classList.toggle('glow',pstats(ME).caps===0&&!fd.disabled);fd.title='Turn this unit\'s tile into the corner of a new capital with a 4x4 zone. You get 2 extra soldiers.'+(!fd.disabled&&freshCells(zoneCells(rOf(UI.sel),cOf(UI.sel))).fresh?' 💧 Fresh water is close: +12 stability, +3 gold and extra food.':'');if(fd.disabled){fd.title='Cannot found a capital here: '+foundReason(ME,UI.sel)}else if(freshCells(zoneCells(rOf(UI.sel),cOf(UI.sel))).fresh)fd.textContent+=' 💧'}}}
@@ -4946,7 +4958,7 @@ function overSummary(){const st=G.st||{},S=(e,v,t)=>`<div class="osum"><span>${e
 function overRender(){$('overChart').innerHTML=overChart();document.querySelectorAll('#overTabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===OVERTAB))}
 function showOver(){histSnap();setTimeout(()=>sfx(G.over&&(G.over.winners||[]).includes(ME)?'victory':'defeat'),300);
   const w=G.over.winners,win=w.includes(ME),ep=epilogue();
-  if(G.statOn&&!G.statDone){G.statDone=true;const S=PSTATS();if(win){S.won=(S.won||0)+1;S.types=S.types||{};const t=G.over.type||'time';S.types[t]=(S.types[t]||0)+1}S.bestCaps=Math.max(S.bestCaps||0,(G.maxCaps||0),pstats(ME).caps);savePStats(S);try{rankGameOver(win)}catch(e){console.warn(e)}}
+  if(G.statOn&&!(MP.on?UI.mpStat===MP.code:G.statDone)){G.statDone=true;if(MP.on)UI.mpStat=MP.code;const S=PSTATS();if(win){S.won=(S.won||0)+1;S.types=S.types||{};const t=G.over.type||'time';S.types[t]=(S.types[t]||0)+1}S.bestCaps=Math.max(S.bestCaps||0,(G.maxCaps||0),pstats(ME).caps);savePStats(S);try{rankGameOver(win)}catch(e){console.warn(e)}}
   {const V=VICS.find(x=>x.id===G.over.type);$('overT').textContent=win?(V?V.e+' '+V.t+'!':'Victory!'):(V&&w[0]?`Defeat: ${nm(w[0])} won a ${V.t}`:'Defeat')}
   $('overP').innerHTML=`${esc(G.over.why)} ${w.length&&w[0]?'Winners: '+esc(w.map(nm).join(' & '))+'.':''} (round ${G.round})<br><br><span style="font-family:Georgia,serif;color:var(--ink)">${ep}</span>`;
   $('overSum').innerHTML=overSummary();OVERTAB='c';overRender();
@@ -4978,6 +4990,7 @@ function tileInfoHTML(i){
 }
 function renderTileInfo(){const el=document.getElementById('tileInfo');if(el)el.innerHTML=UI.info>=0?tileInfoHTML(UI.info):''}
 function onCell(i){
+  if(typeof MP!=='undefined'&&MP.on&&G&&G.turn!==ME)return;   // online: only the player on turn acts
   if(!G)return;UI.info=i;renderTileInfo();
   if(G.over||UI.busy||UI.aiBusy||!isHuman(G.turn)){inspectCell(i);return}
   const p=G.turn,b=G.board;
@@ -5635,7 +5648,7 @@ document.addEventListener('keydown',e=>{
 });
 buildMenu();
 // ================= languages, updates, beginner levels (v41) =================
-const GAME_VERSION=47;
+const GAME_VERSION=48;
 const GAME_LINK='https://mikhachu99.github.io/capital-wars/';
 let LANG=(()=>{try{return localStorage.getItem('cw_lang')||''}catch(e){return ''}})();
 const T=o=>o==null?'':typeof o==='string'?o:(o[LANG]||o.en);
@@ -5891,7 +5904,7 @@ async function netInit(){if(!FIREBASE_CONFIG){acctUI();return}
   try{const b=`https://www.gstatic.com/firebasejs/${FB_VER}/`;await loadScript(b+'firebase-app-compat.js');await loadScript(b+'firebase-auth-compat.js');await loadScript(b+'firebase-firestore-compat.js');
     firebase.initializeApp(FIREBASE_CONFIG);NET.auth=firebase.auth();NET.db=firebase.firestore();NET.on=true;
     try{await NET.auth.getRedirectResult()}catch(e){}
-    NET.auth.onAuthStateChanged(u=>netUser(u).catch(e=>{console.warn(e);acctUI()}))}
+    NET.auth.onAuthStateChanged(u=>{if(!u){NET.user=null;NET.me=null;acctUI();NET.auth.signInAnonymously().catch(e=>console.warn('guest sign-in',e));return}netUser(u).catch(e=>{console.warn(e);acctUI()})})}
   catch(e){console.warn('Firebase could not load',e);NET.on=false;acctUI()}}
 const FV=()=>firebase.firestore.FieldValue;
 const uDoc=uid=>NET.db.collection('users').doc(uid);
@@ -5912,9 +5925,9 @@ async function netUser(u){NET.user=u||null;NET.me=null;
     await ref.set({nick:null,nickLower:null,nickChangedAt:null,points:0,weekPoints:0,weekKey:weekKey(),lastScoreAt:null,inviteCode:code,invitedBy:null,friends:[],createdAt:FV().serverTimestamp(),data:localPack()});
     try{await NET.db.collection('invites').doc(code).set({uid:u.uid})}catch(e){}
     snap=await ref.get();NET.me=snap.data();NET.me.uid=u.uid;
-    await claimInvite();acctUI();nickOpen(true);return}
+    await nickAutoSet();await claimInvite();acctUI();return}
   NET.me=snap.data();NET.me.uid=u.uid;applyPack(NET.me.data);rewardsSync();await claimInvite();acctUI();
-  if(!NET.me.nick)nickOpen(true)}
+  if(!NET.me.nick)await nickAutoSet()}
 async function netPush(force){if(!NET.me||!NET.user)return;const p=localPack(),s=JSON.stringify(p);if(!force&&s===NET.lastPack)return;NET.lastPack=s;
   try{await uDoc(NET.user.uid).update({data:p})}catch(e){console.warn('sync',e)}}
 setInterval(()=>{netPush(false)},20000);
@@ -5925,7 +5938,7 @@ async function netScore(pts,res){if(!NET.me)return;const ref=uDoc(NET.user.uid),
     tx.set(NET.db.collection('lbw').doc(wk).collection('s').doc(NET.user.uid),{pts:wp,nick:d.nick||'?',total:(d.points||0)+pts})});
   const s=await ref.get();NET.me=Object.assign(s.data(),{uid:NET.user.uid});acctUI()}
 // ---- nickname (unique, changeable once every 30 days)
-function nickNext(){const t=NET.me&&NET.me.nickChangedAt;if(!t||!NET.me.nick)return 0;const ms=(t.toMillis?t.toMillis():+t)+NICK_DAYS*864e5;return ms>Date.now()?ms:0}
+function nickNext(){if(NET.me&&NET.me.nickAuto)return 0;const t=NET.me&&NET.me.nickChangedAt;if(!t||!NET.me.nick)return 0;const ms=(t.toMillis?t.toMillis():+t)+NICK_DAYS*864e5;return ms>Date.now()?ms:0}
 const fmtDate=ms=>new Date(ms).toLocaleDateString(LANG==='ko'?'ko-KR':'en-GB',{year:'numeric',month:'long',day:'numeric'});
 function nickOpen(first){const ko=LANG==='ko';
   if(!NET.me){acctOpen();return}
@@ -5942,10 +5955,16 @@ async function nickSave(){const ko=LANG==='ko',v=$('nickIn').value.trim().replac
   try{await NET.db.runTransaction(async tx=>{const nref=NET.db.collection('nicks').doc(low),n=await tx.get(nref);
       if(n.exists&&n.data().uid!==uid)throw new Error('taken');
       if(old&&old!==low)tx.delete(NET.db.collection('nicks').doc(old));if(!n.exists)tx.set(nref,{uid});
-      tx.update(uDoc(uid),{nick:v,nickLower:low,nickChangedAt:FV().serverTimestamp()})});
+      tx.update(uDoc(uid),{nick:v,nickLower:low,nickChangedAt:FV().serverTimestamp(),nickAuto:false})});
     const s=await uDoc(uid).get();NET.me=Object.assign(s.data(),{uid});$('nickDlg').classList.add('hidden');acctUI();sfx('achieve')}
   catch(e){err(e.message==='taken'?(ko?'이미 누가 쓰고 있는 닉네임이에요.':'That nickname is taken.'):(ko?'저장하지 못했어요. 다시 해보세요.':'Couldn\'t save. Try again.'))}
   $('nickSave').disabled=false}
+// a guest account gets a nickname from the profile automatically (free to change once, then every 30 days)
+async function nickAutoSet(){if(!NET.me||NET.me.nick)return;const uid=NET.user.uid;let base=clean(prof().ruler,16).replace(/[^\p{L}\p{N}_ ]/gu,'').trim().slice(0,12);if(base.length<2)base='Player';
+  for(let t=0;t<6;t++){const v=t?base.slice(0,12)+(10+Math.floor(Math.random()*(t<3?90:9990))):base,low=v.toLowerCase();if(!NICK_RX.test(v))continue;
+    try{await NET.db.runTransaction(async tx=>{const nref=NET.db.collection('nicks').doc(low),n=await tx.get(nref);if(n.exists&&n.data().uid!==uid)throw new Error('taken');
+        if(!n.exists)tx.set(nref,{uid});tx.update(uDoc(uid),{nick:v,nickLower:low,nickChangedAt:FV().serverTimestamp(),nickAuto:true})});
+      const s=await uDoc(uid).get();NET.me=Object.assign(s.data(),{uid});acctUI();return}catch(e){if(e.message!=='taken'){console.warn('auto nick',e);return}}}}
 // ---- invites and friends
 const inviteLink=()=>NET.me?SITE+'?invite='+NET.me.inviteCode:SITE;
 async function claimInvite(){const code=pendingInvite();if(!code||!NET.me)return;try{localStorage.removeItem('cw_inv')}catch(e){}
@@ -5959,10 +5978,12 @@ async function claimInvite(){const code=pendingInvite();if(!code||!NET.me)return
 function rewardsSync(){if(!NET.me)return;const f=NET.me.friends||[];if(NET.me.invitedBy)REW.ally=1;if(f.some(x=>x!==NET.me.invitedBy))REW.recruiter=1;saveRew()}
 function toast(t){let el=$('cwToast');if(!el){el=document.createElement('div');el.id='cwToast';document.body.appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),4200)}
 // ---- sign in / out
-async function signGoogle(){if(!NET.on)return;const pr=new firebase.auth.GoogleAuthProvider();
-  try{await NET.auth.signInWithPopup(pr);$('acct').classList.add('hidden')}catch(e){if(/popup|operation-not-supported/.test(e.code||''))await NET.auth.signInWithRedirect(pr);else acctMsg(authErr(e))}}
+async function signGoogle(){if(!NET.on)return;const pr=new firebase.auth.GoogleAuthProvider(),u=NET.auth.currentUser;
+  try{if(u&&u.isAnonymous){await u.linkWithPopup(pr);NET.user=NET.auth.currentUser;acctUI();toast(LANG==='ko'?'✅ Google 계정을 연결했어요. 이제 다른 기기에서도 이어서 할 수 있어요.':'✅ Google linked. You can now continue on any device.')}else await NET.auth.signInWithPopup(pr);$('acct').classList.add('hidden')}
+  catch(e){if(e.code==='auth/credential-already-in-use'&&e.credential){await netPush(true);await NET.auth.signInWithCredential(e.credential);$('acct').classList.add('hidden')}
+    else if(/popup-blocked|operation-not-supported/.test(e.code||'')){if(u&&u.isAnonymous)await u.linkWithRedirect(pr);else await NET.auth.signInWithRedirect(pr)}else acctMsg(authErr(e))}}
 async function signEmail(make){const em=$('acEm').value.trim(),pw=$('acPw').value;if(!em||!pw){acctMsg(LANG==='ko'?'이메일과 비밀번호를 입력하세요.':'Enter your email and password.');return}
-  try{if(make)await NET.auth.createUserWithEmailAndPassword(em,pw);else await NET.auth.signInWithEmailAndPassword(em,pw);$('acPw').value='';$('acct').classList.add('hidden')}catch(e){acctMsg(authErr(e))}}
+  try{const u=NET.auth.currentUser;if(make&&u&&u.isAnonymous){await u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(em,pw));NET.user=NET.auth.currentUser;acctUI()}else if(make)await NET.auth.createUserWithEmailAndPassword(em,pw);else await NET.auth.signInWithEmailAndPassword(em,pw);$('acPw').value='';$('acct').classList.add('hidden')}catch(e){acctMsg(authErr(e))}}
 async function resetPw(){const em=$('acEm').value.trim();if(!em){acctMsg(LANG==='ko'?'먼저 이메일을 입력하세요.':'Enter your email first.');return}
   try{await NET.auth.sendPasswordResetEmail(em);acctMsg(LANG==='ko'?'비밀번호 재설정 메일을 보냈어요.':'Password reset email sent.')}catch(e){acctMsg(authErr(e))}}
 function authErr(e){const c=e&&e.code||'',ko=LANG==='ko';
@@ -5979,20 +6000,20 @@ function acctUI(){const ko=LANG==='ko',me=NET.me,pts=myPts();
   $('acT').textContent=ko?'👤 계정':'👤 Account';
   if(!NET.on){g.classList.add('hidden');s.classList.add('hidden');$('acOff').classList.remove('hidden');
     $('acOff').innerHTML=ko?`온라인 계정은 곧 열려요. 지금은 손님으로 플레이하고, 진행 상황은 이 기기에 저장돼요.<br><br>내 점수: <b>${pts}점</b> · ${rankTxt(pts)}`:`Online accounts are coming soon. For now you play as a guest and your progress is saved on this device.<br><br>Your points: <b>${pts}</b> · ${rankTxt(pts)}`}
-  else{$('acOff').classList.add('hidden');g.classList.toggle('hidden',!!NET.user);s.classList.toggle('hidden',!NET.user);
+  else{const anon=!NET.user||NET.user.isAnonymous;$('acOff').classList.add('hidden');g.classList.toggle('hidden',!anon);s.classList.toggle('hidden',!NET.me);$('acOut').classList.toggle('hidden',anon);
     $('acG').textContent=ko?'Google로 계속하기':'Continue with Google';$('acIn').textContent=ko?'로그인':'Sign in';$('acNew').textContent=ko?'계정 만들기':'Create account';$('acFor').textContent=ko?'비밀번호를 잊었어요':'Forgot password';
     $('acEm').placeholder=ko?'이메일':'Email';$('acPw').placeholder=ko?'비밀번호 (6자 이상)':'Password (6+ characters)';
-    $('acWhy').textContent=ko?'로그인하면 어느 폰이나 PC에서든 같은 진행 상황으로 이어서 하고, 순위표에 이름이 올라가요. 로그인 없이도 언제든 플레이할 수 있어요.':'Sign in to keep your progress on every phone and PC and to appear on the leaderboards. You can always play without an account.';
+    $('acWhy').textContent=NET.me?(ko?'지금은 이 기기의 게스트 계정으로 플레이 중이에요 (이메일 필요 없음). 다른 폰이나 PC에서도 이어서 하려면 Google이나 이메일을 연결하세요.':'You are playing with a guest account on this device (no email needed). To continue on other phones or PCs too, link Google or an email.'):(ko?'접속하는 중…':'Connecting…');
     if(me){const nx=nickNext();$('acNick').textContent=me.nick||(ko?'(닉네임 없음)':'(no nickname)');$('acRank').textContent=`${rankTxt(me.points)} · ${me.points||0}${ko?'점':' pts'}`;
       $('acNickBtn').textContent=ko?'닉네임 바꾸기':'Change nickname';$('acNickNote').textContent=nx?(ko?`다음 변경 가능: ${fmtDate(nx)}`:`Next change: ${fmtDate(nx)}`):(ko?'지금 바꿀 수 있어요':'You can change it now');
-      $('acCode').textContent=(ko?'초대 코드: ':'Invite code: ')+me.inviteCode;$('acOut').textContent=ko?'로그아웃':'Sign out';$('acSync').textContent=ko?'✓ 이 계정의 진행 상황이 모든 기기에 저장돼요':'✓ Your progress is saved to this account on every device'}}
+      $('acCode').textContent=(ko?'초대 코드: ':'Invite code: ')+me.inviteCode;$('acOut').textContent=ko?'로그아웃':'Sign out';$('acSync').textContent=NET.user&&NET.user.isAnonymous?(ko?'게스트 계정 · 이 기기에 저장돼요':'Guest account · saved on this device'):(ko?'✓ 이 계정의 진행 상황이 모든 기기에 저장돼요':'✓ Your progress is saved to this account on every device')}}
   // settings rows
   const sa=$('setAcct');if(sa){sa.textContent=me?`${me.nick||'?'} · ${rankTxt(me.points)}`:(NET.on?(ko?'손님 (로그인 안 됨)':'Guest (not signed in)'):(ko?'손님':'Guest'))+` · ${pts}${ko?'점':' pts'}`}
   const sn=$('setNick');if(sn){const nx=nickNext();sn.textContent=me?(me.nick||'—')+(nx?(ko?` (다음 변경: ${fmtDate(nx)})`:` (next change ${fmtDate(nx)})`):''):(ko?'로그인하면 닉네임을 정할 수 있어요':'Sign in to choose a nickname');
     $('setNickBtn').textContent=me?(ko?'바꾸기':'Change'):(ko?'로그인':'Sign in')}
   // welcome chip
   const wc=$('wChip');if(wc){wc.innerHTML=me?`${avatarSVG(34)}<span><b>${esc(me.nick||'?')}</b><small>${rankTxt(me.points)} · ${me.points||0}${ko?'점':' pts'}</small></span>`:`${avatarSVG(34)}<span><b>${ko?'손님':'Guest'}</b><small>${rankTxt(pts)} · ${pts}${ko?'점':' pts'}</small></span>`}
-  const wb=$('wSign');if(wb)wb.textContent=me?(ko?'👤 내 계정':'👤 My account'):(ko?'🔑 로그인':'🔑 Sign in')}
+  const wb=$('wSign');if(wb)wb.textContent=ko?'👤 내 계정':'👤 My account';const wo=$('wOnline');if(wo)wo.textContent=ko?'🌐 친구와 온라인 플레이':'🌐 Play online with friends'}
 // ---- leaderboard
 let LBTAB='all';
 function lbOpen(tab){LBTAB=tab||LBTAB;const ko=LANG==='ko';$('lbT').textContent=ko?'🏆 순위표':'🏆 Leaderboard';
@@ -6049,7 +6070,7 @@ document.querySelectorAll('#tmSeg button').forEach(b=>b.onclick=()=>{UI.timer=+b
 const TM={key:'',left:0,last:0,beep:-1};
 function tmLimit(){let beg=typeof TUTS!=='undefined'&&!!TUTS;try{if(BLV)beg=true}catch(e){}return beg?0:(G&&G.timer!=null?G.timer:UI.timer)}
 function tmTick(){const el=$('tmr');if(!el)return;const now=performance.now(),dt=(now-(TM.last||now))/1000;TM.last=now;
-  if(!G||!G.started||G.over||!isHuman(G.turn)||G.spectate||!tmLimit()){el.classList.add('hidden');return}
+  if(!G||!G.started||G.over||!isHuman(G.turn)||(MP.on&&G.turn!==ME)||G.spectate||!tmLimit()){el.classList.add('hidden');return}
   if(UI.aiBusy){el.classList.add('hidden');return}
   const key=G.round+':'+G.turn;if(TM.key!==key){TM.key=key;TM.left=tmLimit();TM.beep=-1}
   const paused=CINE.busy||G.wxHold||!$('event').classList.contains('hidden')||!$('start').classList.contains('hidden');
@@ -6090,6 +6111,119 @@ function shareResult(){const r=LOCALPTS.last,ko=LANG==='ko';if(!r)return;const t
 $('btnShareRes').onclick=shareResult;
 welcomeShow();netInit();
 if(LANG&&localStorage.getItem('cw_lang')&&!profMade())setTimeout(profFirst,300);
+
+// ================= online multiplayer rooms (v48) =================
+// One player creates a room with a 6-letter code; friends join with the code or a link. Empty seats are computer rivals.
+// Turn-token model: the device whose player is on turn runs the game (and the computer turns that follow it) and
+// publishes the whole state to rooms/{code}/st/s; everyone else only watches until the turn comes back to them.
+var MP={on:false,code:'',room:null,seat:0,v:0,ctl:null,unRoom:null,unSt:null,pushT:0,lastPush:0,lastSeen:0,lastTurnMine:false,pending:false};
+const MP_AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const mpUid=()=>NET.user&&NET.user.uid;
+const mpCtl=()=>MP.on&&G&&(G.turn===ME||(!isHuman(G.turn)&&MP.ctl===mpUid()));
+const mpRef=c=>NET.db.collection('rooms').doc(c||MP.code),mpStRef=c=>mpRef(c).collection('st').doc('s');
+// ---- state <-> text (Maps, Sets and typed arrays survive the trip)
+function mpRep(k,v){if(v instanceof Map)return {__m:[...v]};if(v instanceof Set)return {__s:[...v]};if(ArrayBuffer.isView(v))return {__t:v.constructor.name,a:[...v]};if(typeof v==='function')return undefined;return v}
+function mpRev(k,v){if(v&&typeof v==='object'&&!Array.isArray(v)){if(v.__m)return new Map(v.__m);if(v.__s)return new Set(v.__s);if(v.__t&&self[v.__t])return new self[v.__t](v.a)}return v}
+function mpSnap(){const pc={};for(const p of PLR)pc[p]=PC[p];return JSON.stringify({G,N,NC,PC:pc,CAPS,ZC,earth:EARTH_NOW,region:UI.region||'world'},mpRep)}
+async function gz(s){const b=await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();let o='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=32768)o+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(o)}
+async function gunz(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+function mpLoad(txt){const S=JSON.parse(txt,mpRev);
+  setPlayers(S.NC);setBoardSize(S.N);for(const p in S.PC)PC[p]=S.PC[p];
+  EARTH_NOW=!!S.earth;UI.region=S.region;try{EARTH_VIEW=REGIONS[EARTH_NOW?S.region:'world']||REGIONS.world}catch(e){}
+  CAPS.length=0;for(const c of S.CAPS)CAPS.push(c);ZC.length=0;for(const z of S.ZC)ZC.push(z);
+  capOf.fill(-1);ZONE.fill(false);ZK.fill(-1);CAPS.forEach((c,k)=>c.cells.forEach(i=>capOf[i]=k));ZC.forEach((z,k)=>z.forEach(i=>{ZONE[i]=true;ZK[i]=k}));
+  G=S.G;G.landSz=landSizes();UI.backKey='';UI.bgDrawn=null;UI.vis=null;FXKEY='';UI.sel=-1;UI.busy=false;UI.aiBusy=!isHuman(G.turn)}
+// ---- publishing (only the device in control writes)
+function mpRendered(){if(!mpCtl()||MP.pending)return;const ai=!isHuman(G.turn),gap=ai?2000:700,now=Date.now();
+  clearTimeout(MP.pushT);MP.pushT=setTimeout(()=>mpPush(),Math.max(150,gap-(now-MP.lastPush)))}
+async function mpPush(handoff){if(!MP.on||!G)return;clearTimeout(MP.pushT);MP.lastPush=Date.now();
+  try{const d=await gz(mpSnap());MP.v++;if(handoff)MP.ctl=null;else if(mpCtl())MP.ctl=mpUid();
+    await mpStRef().set({v:MP.v,ctl:MP.ctl||null,by:mpUid(),turn:G.turn,round:G.round,over:!!G.over,at:FV().serverTimestamp(),d});MP.lastSeen=Date.now()}
+  catch(e){console.warn('mp push',e)}}
+function mpHandoff(){MP.ctl=null;UI.aiBusy=false;render();mpPush(true)}   // the turn passes to another human: hand control over
+// ---- receiving
+async function mpOnState(s){if(!s.exists)return;const x=s.data();if(!x||x.v<=MP.v&&G)return;if(x.by===mpUid()&&x.v<=MP.v)return;
+  MP.v=Math.max(MP.v,x.v);MP.ctl=x.ctl||null;MP.lastSeen=Date.now();
+  let txt;try{txt=await gunz(x.d)}catch(e){console.warn('mp state',e);return}
+  const wasMine=G&&G.turn===ME&&!G.over;mpLoad(txt);
+  $('start').classList.add('hidden');$('welcome').classList.add('hidden');$('mp').classList.add('hidden');
+  if(!MP.started){MP.started=true;zStartGame()}
+  render();
+  if(G.turn===ME&&!G.over&&!wasMine){UI.aiBusy=false;sfx('turn');banner(LANG==='ko'?`${G.round}라운드 · 내 차례!`:`Round ${G.round} · your turn`);
+    MP.ctl=mpUid();try{wxReport(ME,()=>{G.wxHold=0;showOffers();render()})}catch(e){G.wxHold=0;render()}}}
+// ---- room lifecycle
+const mkCode=()=>{let s='';for(let i=0;i<6;i++)s+=MP_AL[Math.floor(Math.random()*MP_AL.length)];return s};
+function mpMe(){const P=prof();return {uid:mpUid(),nick:(NET.me&&NET.me.nick)||P.ruler||'Player',emp:P.name||'',col:P.col||'#888888',ruler:((P.title?P.title+' ':'')+(P.ruler||'')).trim()}}
+async function mpCreate(){if(!await mpReady())return;const ko=LANG==='ko';let code='';
+  for(let t=0;t<6;t++){code=mkCode();const s=await mpRef(code).get();if(!s.exists)break}
+  const max=Math.max(2,Math.min(8,UI.nciv||4));
+  await mpRef(code).set({host:mpUid(),status:'lobby',created:FV().serverTimestamp(),max,uids:[mpUid()],seats:[mpMe()],
+    set:{region:UI.region||'world',msize:UI.msize,nciv:max,lv:UI.lv,fog:!!UI.fog,timer:UI.timer}});
+  mpListen(code);mpLobbyShow()}
+async function mpJoin(code){if(!await mpReady())return;const ko=LANG==='ko';code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');const err=t=>{$('mpErr').textContent=t};
+  if(code.length!==6){err(ko?'6자리 코드를 입력하세요.':'Enter the 6-letter code.');return}
+  try{const ref=mpRef(code),s=await ref.get();if(!s.exists){err(ko?'그 코드의 방이 없어요.':'No room with that code.');return}
+    const r=s.data();
+    if(!r.uids.includes(mpUid())){
+      if(r.status!=='lobby'){err(ko?'이미 시작한 게임이에요.':'That game has already started.');return}
+      if(r.uids.length>=r.max){err(ko?'방이 꽉 찼어요.':'That room is full.');return}
+      await ref.update({uids:[...r.uids,mpUid()],seats:[...r.seats,mpMe()]})}
+    mpListen(code);mpLobbyShow()}
+  catch(e){console.warn(e);err(ko?'들어가지 못했어요. 다시 해보세요.':'Couldn\'t join. Try again.')}}
+function mpListen(code){mpStop(true);MP.on=true;MP.code=code;MP.v=0;MP.started=false;try{localStorage.setItem('cw_mp',code)}catch(e){}
+  MP.unRoom=mpRef(code).onSnapshot(s=>{if(!s.exists){mpLeave(true);return}MP.room=s.data();MP.seat=MP.room.uids.indexOf(mpUid())+1;ME=Math.max(1,MP.seat);
+    mpLobbyRender();if(MP.room.status==='playing'&&!MP.unSt)MP.unSt=mpStRef(code).onSnapshot(st=>mpOnState(st).catch(e=>console.warn(e)))},e=>console.warn('room',e))}
+function mpStop(keep){if(MP.unRoom)MP.unRoom();if(MP.unSt)MP.unSt();MP.unRoom=MP.unSt=null;if(!keep){MP.on=false;MP.code='';MP.room=null;ME=1;try{localStorage.removeItem('cw_mp')}catch(e){}}}
+async function mpLeave(gone){const ko=LANG==='ko',r=MP.room,code=MP.code;mpStop();$('mp').classList.add('hidden');
+  if(!gone&&r&&NET.db){try{if(r.host===mpUid())await mpRef(code).delete();else if(r.status==='lobby'){const i=r.uids.indexOf(mpUid());if(i>=0)await mpRef(code).update({uids:r.uids.filter((_,j)=>j!==i),seats:r.seats.filter((_,j)=>j!==i)})}}catch(e){}}
+  if(gone)toast(ko?'방이 닫혔어요.':'The room was closed.');welcomeShow()}
+async function mpStart(){const r=MP.room;if(!r||r.host!==mpUid())return;const S=r.set,ko=LANG==='ko';
+  Object.assign(UI,{region:S.region,msize:S.msize,nciv:Math.max(S.nciv,r.seats.length),lv:S.lv,fog:S.fog,timer:S.timer,map:'earth',scn:'standard',tw:false});UI.noAch=false;
+  await mpRef().update({status:'playing'});
+  ME=1;startGame();
+  const hum=r.seats.map((_,i)=>i+1);G.humans=hum;G.mp=MP.code;
+  r.seats.forEach((st,i)=>{const p=i+1;if(p===1)return;let col=st.col;if(PLR.some(q=>q!==p&&PC[q]&&cdist(PC[q].col,col)<45))col=PC[p].col;PC[p]={name:st.emp||st.nick,col,st:outline(col)};if(G.leader)G.leader[p]=st.ruler||st.nick});
+  MP.ctl=mpUid();MP.started=true;$('mp').classList.add('hidden');render();await mpPush();
+  toast(ko?'🌐 게임 시작! 차례가 되면 알려줄게요.':'🌐 Game on! You\'ll be told when it\'s your turn.')}
+// ---- host watchdog: if the player in control disappears, the host carries on
+setInterval(()=>{if(!MP.on||!G||G.over||!MP.room||MP.room.host!==mpUid()||mpCtl())return;
+  const lim=G.timer?(G.timer+30)*1000:10*60*1000;if(Date.now()-MP.lastSeen<lim)return;
+  MP.lastSeen=Date.now();MP.ctl=mpUid();toast(LANG==='ko'?'⏱ 응답 없는 플레이어의 턴을 넘겼어요.':'⏱ A player stopped responding, so their turn was skipped.');
+  if(isHuman(G.turn)){G.offers=(G.offers||[]).filter(o=>o.to!==G.turn);nextTurn()}else{UI.aiBusy=true;aiTurn(G.turn)}},5000);
+// only the player on turn may act: block game buttons for everyone else
+document.addEventListener('click',e=>{if(!MP.on||!G||G.turn===ME||G.over)return;const t=e.target.closest('button,#bd');if(!t)return;
+  if(!t.closest('#actionCard,#dip,#emp,#tech,#offer,#units,#bd,#boost'))return;if(t.closest('[id$="X"],[id*="lose"],.close'))return;
+  e.stopPropagation();e.preventDefault();toast(LANG==='ko'?`⏳ ${nm(G.turn)}의 차례예요. 기다려주세요.`:`⏳ It's ${nm(G.turn)}'s turn. Please wait.`)},true);
+// ---- lobby UI
+async function mpReady(){const ko=LANG==='ko';if(!NET.on){toast(ko?'온라인에 연결할 수 없어요.':'Online play isn\'t available right now.');return false}
+  for(let i=0;i<40&&!NET.me;i++)await sleep(150);if(!NET.me){toast(ko?'접속하는 중이에요. 잠시 후 다시 해보세요.':'Still connecting. Try again in a moment.');return false}return true}
+function mpOpen(){const ko=LANG==='ko';$('mpT').textContent=ko?'🌐 온라인 플레이':'🌐 Play online';$('mpErr').textContent='';
+  $('mpNew').textContent=ko?'＋ 방 만들기':'＋ Create a room';$('mpGo').textContent=ko?'참가':'Join';$('mpCode').placeholder=ko?'방 코드 6자리':'6-letter room code';
+  $('mpIntro').textContent=ko?'친구들과 같은 지도에서 플레이해요. 방을 만들고 코드를 보내거나, 친구의 코드로 참가하세요. 빈 자리는 컴퓨터 라이벌이 채워요.':'Play on the same map with friends. Create a room and send the code, or join a friend\'s room with their code. Empty seats are filled by computer rivals.';
+  $('mpSetNote').textContent=ko?`방 설정은 게임 설정 메뉴의 값을 써요 (지역, 지도 크기, 제국 수, 난이도, 턴 타이머).`:`The room uses your game setup choices (region, map size, number of empires, rivals, turn timer).`;
+  $('mpPick').classList.remove('hidden');$('mpLobby').classList.add('hidden');$('mp').classList.remove('hidden');
+  if(MP.on&&MP.room)mpLobbyShow()}
+function mpLobbyShow(){$('mpPick').classList.add('hidden');$('mpLobby').classList.remove('hidden');$('mp').classList.remove('hidden');mpLobbyRender()}
+function mpLobbyRender(){const r=MP.room,ko=LANG==='ko';if(!r||!$('mpLobby'))return;
+  $('mpRoomCode').textContent=MP.code;$('mpCodeL').textContent=ko?'방 코드':'Room code';
+  const S=r.set,reg=(REGIONS[S.region]||{}).n||S.region,sz={standard:ko?'표준':'Standard',large:ko?'큼':'Large',huge:ko?'아주 큼':'Huge'}[S.msize]||S.msize;
+  $('mpSetS').textContent=ko?`🌍 ${reg} · ${sz} · 제국 ${S.nciv}개 · 라이벌 ${S.lv} · ⏱ ${S.timer?S.timer+'초':'끔'}`:`🌍 ${reg} · ${sz} · ${S.nciv} empires · ${S.lv} rivals · ⏱ ${S.timer?S.timer+' s':'off'}`;
+  $('mpSeats').innerHTML=Array.from({length:r.max},(_,i)=>{const s=r.seats[i];return s?`<div class="mpseat"><span class="chip" style="background:${esc(s.col)}"></span><b>${esc(s.nick)}</b><small class="muted">${esc(s.emp||'')}${i===0?(ko?' · 방장':' · host'):''}${s.uid===mpUid()?(ko?' · 나':' · you'):''}</small></div>`
+    :`<div class="mpseat empty"><span class="chip" style="background:#59564e"></span><span class="muted">${ko?'빈 자리 (컴퓨터)':'Empty seat (computer)'}</span></div>`}).join('');
+  const host=r.host===mpUid();$('mpStart').classList.toggle('hidden',!host||r.status!=='lobby');$('mpStart').textContent=ko?`▶ 게임 시작 (${r.seats.length}명)`:`▶ Start game (${r.seats.length} player${r.seats.length>1?'s':''})`;
+  $('mpWait').textContent=r.status==='playing'?(ko?'게임 중이에요…':'Game in progress…'):host?(ko?'친구들이 들어오면 시작하세요. 혼자서도 시작할 수 있어요.':'Start when your friends are in. You can also start alone.'):(ko?'방장이 시작하기를 기다리는 중…':'Waiting for the host to start…');
+  $('mpCopy').textContent=ko?'📋 초대 링크 복사':'📋 Copy invite link';$('mpSend').textContent=ko?'📤 보내기':'📤 Send';$('mpSend').classList.toggle('hidden',!navigator.share);
+  $('mpLeave').textContent=host?(ko?'방 닫기':'Close room'):(ko?'나가기':'Leave')}
+const mpLink=()=>SITE+'?room='+MP.code;
+$('mpNew').onclick=()=>mpCreate().catch(e=>{console.warn(e);$('mpErr').textContent=LANG==='ko'?'방을 만들지 못했어요.':'Couldn\'t create a room.'});
+$('mpGo').onclick=()=>mpJoin($('mpCode').value);$('mpCode').onkeydown=e=>{if(e.key==='Enter')mpJoin($('mpCode').value)};
+$('mpStart').onclick=()=>mpStart().catch(e=>console.warn(e));$('mpLeave').onclick=()=>mpLeave(false);$('mpX').onclick=()=>$('mp').classList.add('hidden');
+$('mpCopy').onclick=async()=>{const t=(LANG==='ko'?'Capital Wars 같이 하자! 방 코드: ':'Play Capital Wars with me! Room code: ')+MP.code+' '+mpLink();try{await navigator.clipboard.writeText(t);toast(LANG==='ko'?'✅ 복사했어요!':'✅ Copied!')}catch(e){}};
+$('mpSend').onclick=()=>{try{navigator.share({title:'Capital Wars',text:(LANG==='ko'?'방 코드: ':'Room code: ')+MP.code,url:mpLink()})}catch(e){}};
+$('wOnline').onclick=mpOpen;
+// a ?room=CODE link opens the join screen with the code filled in; a reload rejoins the room you were in
+(()=>{let c='';try{c=new URLSearchParams(location.search).get('room')||''}catch(e){}if(!c)try{c=localStorage.getItem('cw_mp')||''}catch(e){}
+  if(!c)return;const go=async()=>{for(let i=0;i<60&&!NET.me;i++)await sleep(200);if(!NET.me)return;mpOpen();$('mpCode').value=c.toUpperCase();mpJoin(c)};setTimeout(go,600)})();
 
 </script>
 
