@@ -388,7 +388,7 @@ async function rename(u){
       if(ns.exists&&ns.data().uid!==u.uid)throw new Error('That nickname is already taken.');
       if(u.nick&&u.nick.toLowerCase()!==key)tx.delete(db.collection('nicks').doc(u.nick.toLowerCase()));
       tx.set(nr,{uid:u.uid});
-      tx.update(db.collection('users').doc(u.uid),{nick,nickAuto:true});
+      tx.update(db.collection('users').doc(u.uid),{nick,nickLower:key,nickAuto:true});
     });
     toast('Renamed to '+nick);openPlayer(u.uid);renderPlayers();
   }catch(e){permErr(e)?showErr(e,'rename'):alert(e.message);}
