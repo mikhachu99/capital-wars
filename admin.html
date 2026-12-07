@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Capital Wars · Admin</title>
+<style>
+:root{--bg:#12141a;--pn:#1c1f28;--pn2:#252935;--ln:#333846;--tx:#e8e6df;--mu:#9a9fae;--gd:#e2b94b;--rd:#e5625a;--gn:#5cc28a;--bl:#5aa4e5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo",sans-serif;padding-bottom:40px}
+header{position:sticky;top:0;z-index:5;background:#0d0f14ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--ln);padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;color:var(--gd);letter-spacing:.3px}
+header .sp{flex:1}
+#who{font-size:12px;color:var(--mu)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--ln)}
+nav button{background:none;border:0;color:var(--mu);padding:7px 12px;border-radius:8px;font:inherit;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--pn2);color:var(--tx)}
+nav .bd{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--rd);color:#fff;font-size:11px;text-align:center}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.btn{background:var(--pn2);color:var(--tx);border:1px solid var(--ln);padding:7px 12px;border-radius:8px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--mu)}
+.btn.gd{background:var(--gd);color:#1a1405;border-color:var(--gd);font-weight:600}
+.btn.rd{color:var(--rd);border-color:#5a2c2a}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{background:var(--pn2);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:7px 10px;font:inherit}
+textarea{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mu);font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mu{color:var(--mu)}.sm{font-size:12px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{color:var(--mu);font-weight:600;font-size:12px;cursor:pointer;user-select:none;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--pn2)}
+.tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;background:var(--pn2);border:1px solid var(--ln);color:var(--mu);white-space:nowrap}
+.tag.g{color:var(--gn);border-color:#2d5a41}.tag.r{color:var(--rd);border-color:#5a2c2a}.tag.y{color:var(--gd);border-color:#5e4d1f}.tag.b{color:var(--bl);border-color:#2a4a66}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:90px 1fr 40px;gap:8px;align-items:center;font-size:13px}
+.bar i{display:block;height:12px;border-radius:4px;background:var(--gd);min-width:2px}
+.bar em{font-style:normal;text-align:right;color:var(--mu);font-variant-numeric:tabular-nums}
+.list>div{padding:10px 0;border-bottom:1px solid var(--ln)}
+.list>div:last-child{border:0}
+.empty{color:var(--mu);padding:20px;text-align:center}
+.err{background:#3a1d1c;border:1px solid #6b2f2c;color:#ffc9c4;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.ok{background:#173025;border:1px solid #2d5a41;color:#bdf0d2;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-start;justify-content:center;z-index:20;overflow:auto;padding:30px 10px}
+#modal.on{display:flex}
+#modal .box{background:var(--pn);border:1px solid var(--ln);border-radius:14px;max-width:640px;width:100%;padding:16px}
+dl{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;margin:0 0 12px}
+dt{color:var(--mu)}dd{margin:0;word-break:break-word}
+pre{background:#0d0f14;border:1px solid var(--ln);border-radius:8px;padding:10px;overflow:auto;max-height:300px;font-size:11px;margin:0}
+.chat{max-height:320px;overflow:auto;background:#0d0f14;border:1px solid var(--ln);border-radius:8px;padding:8px;font-size:13px}
+.chat p{margin:0 0 4px}
+#login{max-width:420px;margin:60px auto;text-align:center}
+#login .card{padding:24px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--pn2);border:1px solid var(--ln);padding:8px 14px;border-radius:10px;display:none;z-index:30}
+.hide{display:none!important}
+@media (max-width:640px){.hm{display:none}dl{grid-template-columns:100px 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚔ Capital Wars · Admin</h1>
+  <span class="sp"></span>
+  <span id="who"></span>
+  <button class="btn sm hide" id="outBtn">Sign out</button>
+</header>
+
+<div id="login">
+  <div class="card">
+    <h2 style="text-transform:none;font-size:18px;color:var(--tx)">Admin sign-in</h2>
+    <p class="mu" id="loginMsg">Loading…</p>
+    <button class="btn gd hide" id="gBtn">Sign in with Google</button>
+    <div id="cfgBox" class="hide" style="text-align:left;margin-top:14px">
+      <p class="sm mu">I couldn't read the Firebase settings from the game's index.html. Paste the <b>firebaseConfig</b> from Firebase console → Project settings → Your apps (saved on this device only):</p>
+      <textarea id="cfgIn" rows="7" placeholder='{ apiKey: "...", authDomain: "...", projectId: "...", appId: "..." }'></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn gd" id="cfgSave">Use these settings</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="hide">
+  <nav id="tabs">
+    <button data-t="ov" class="on">📊 Overview</button>
+    <button data-t="pl">👥 Players</button>
+    <button data-t="wk">🏆 This week</button>
+    <button data-t="rm">🌐 Rooms</button>
+    <button data-t="rp">🚩 Reports<span class="bd hide" id="rpBd"></span></button>
+    <button data-t="su">🔑 Admin setup</button>
+  </nav>
+  <main>
+    <div id="msg"></div>
+
+    <section id="t-ov">
+      <div class="kpis">
+        <div class="kpi"><b id="k-tot">–</b><span>players (accounts)</span></div>
+        <div class="kpi"><b id="k-act1">–</b><span>won a game, last 24 h</span></div>
+        <div class="kpi"><b id="k-act7">–</b><span>won a game, last 7 days</span></div>
+        <div class="kpi"><b id="k-wk">–</b><span>on this week's board</span></div>
+        <div class="kpi"><b id="k-rm">–</b><span>online rooms open</span></div>
+        <div class="kpi"><b id="k-rp">–</b><span>reports</span></div>
+      </div>
+      <div class="card"><h2>Players by rank</h2><div class="bars" id="rankBars"></div></div>
+      <div class="card"><h2>Latest wins</h2><div class="list" id="recent"></div></div>
+      <p class="sm mu" id="ovNote"></p>
+    </section>
+
+    <section id="t-pl" class="hide">
+      <div class="row" style="margin-bottom:10px">
+        <input id="q" placeholder="Search nickname, uid or invite code" style="flex:1;min-width:200px">
+        <select id="flt"><option value="">Everyone</option><option value="pts">Has points</option><option value="zero">0 points</option><option value="inv">Joined by invite</option><option value="fr">Has friends</option></select>
+        <button class="btn" id="plMore">Load more</button>
+        <button class="btn" id="csvBtn">⬇ CSV</button>
+      </div>
+      <div class="card" style="padding:0;overflow:auto">
+        <table><thead><tr>
+          <th data-s="i">#</th><th data-s="nick">Player</th><th data-s="points" class="n">Points</th>
+          <th data-s="weekPoints" class="n hm">Week</th><th data-s="games" class="n hm">Games</th>
+          <th data-s="friends" class="n hm">Friends</th><th data-s="last">Last win</th>
+        </tr></thead><tbody id="plBody"></tbody></table>
+      </div>
+      <p class="sm mu" id="plNote"></p>
+    </section>
+
+    <section id="t-wk" class="hide">
+      <div class="card"><h2 id="wkTitle">This week</h2><div class="list" id="wkList"></div></div>
+    </section>
+
+    <section id="t-rm" class="hide">
+      <div class="row" style="margin-bottom:10px"><button class="btn" id="rmRef">↻ Refresh</button><span class="sm mu">Rooms stay in the database until the host closes them. Old ones can be deleted here.</span></div>
+      <div id="rmList"></div>
+    </section>
+
+    <section id="t-rp" class="hide">
+      <div class="row" style="margin-bottom:10px">
+        <select id="rpKind"><option value="">All kinds</option><option>bug</option><option>idea</option><option>player</option><option>other</option></select>
+        <button class="btn" id="rpRef">↻ Refresh</button>
+      </div>
+      <div class="card"><div class="list" id="rpList"></div></div>
+    </section>
+
+    <section id="t-su" class="hide">
+      <div class="card">
+        <h2>Your admin ID</h2>
+        <p>Signed in as <b id="suEmail"></b><br>UID: <code id="suUid"></code> <button class="btn sm" id="cpUid">Copy</button></p>
+        <p id="suState"></p>
+      </div>
+      <div class="card">
+        <h2>Turn on admin access (one time)</h2>
+        <ol>
+          <li>Open <b>Firebase console → Firestore Database → Rules</b>.</li>
+          <li>Find the line <code>match /databases/{database}/documents {</code></li>
+          <li>Paste the block below on the next line, right under it. Don't change anything else.</li>
+          <li>Press <b>Publish</b>, wait a minute, then reload this page.</li>
+        </ol>
+        <pre id="rulesSnip"></pre>
+        <div class="row" style="margin-top:8px"><button class="btn gd" id="cpRules">Copy rules block</button></div>
+        <p class="sm mu" style="margin-top:10px">This gives only your account full access (players, rooms, chat, reports). Everyone else keeps the same rules as before. Without it, the page can still show players and the leaderboard, but not reports, chat or the admin buttons.</p>
+      </div>
+      <div class="card">
+        <h2>Firebase settings used</h2>
+        <p class="sm mu" id="cfgSrc"></p>
+        <button class="btn sm" id="cfgReset">Forget saved settings</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal"><div class="box" id="mbox"></div></div>
+<div id="toast"></div>
+
+<script>
+// Capital Wars admin page. Upload next to index.html. Admin access is set in the Firestore rules (see the Admin setup tab).
+const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+const RANKS=[[1500,'👑','Emperor'],[700,'💎','Diamond'],[300,'🥇','Gold'],[100,'🥈','Silver'],[0,'🥉','Bronze']];
+const PAGE=200;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let fb,db,auth,ME=null,ADMIN=false,CFG_SRC='';
+const S={users:[],byUid:{},cursor:null,done:false,rooms:[],reports:[],week:null,wk:[],sort:'points',dir:-1};
+
+function rank(p){p=+p||0;for(const r of RANKS)if(p>=r[0])return r;return RANKS[4];}
+function ms(t){if(t==null)return 0;if(typeof t==='number')return t<1e12?t*1000:t;if(t.toMillis)return t.toMillis();if(t.seconds!=null)return t.seconds*1000;const d=Date.parse(t);return isNaN(d)?0:d;}
+function ago(t){t=ms(t);if(!t)return '—';const s=(Date.now()-t)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';if(s<86400*30)return Math.floor(s/86400)+' d ago';return new Date(t).toLocaleDateString();}
+function when(t){t=ms(t);return t?new Date(t).toLocaleString():'—';}
+function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200);}
+function msg(html,cls='err'){$('#msg').innerHTML=html?`<div class="${cls}">${html}</div>`:'';}
+function permErr(e){return e&&(e.code==='permission-denied'||/permission/i.test(e.message||''));}
+function showErr(e,what){console.error(e);if(permErr(e)){msg(`No permission to ${esc(what)}. Your account isn't an admin in the Firestore rules yet. See the <a href="#" onclick="tab('su');return false" style="color:inherit">🔑 Admin setup</a> tab.`);}else msg(`Couldn't ${esc(what)}: ${esc(e.message||e)}`);}
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied')).catch(()=>{prompt('Copy this:',t);});}
+function loadJS(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s);});}
+
+// ---- Firebase settings ----
+function parseCfg(txt){
+  txt=String(txt).trim().replace(/^[^{]+/,'').replace(/;?\s*$/,'');
+  const end=txt.lastIndexOf('}');if(end<0)throw new Error('no { … } found');
+  const o=(new Function('return ('+txt.slice(0,end+1)+')'))();
+  if(!o||!o.apiKey||!o.projectId)throw new Error('apiKey or projectId missing');
+  return o;
+}
+async function findCfg(){
+  try{const s=localStorage.getItem('cwadm_cfg');if(s){CFG_SRC='saved on this device';return JSON.parse(s);}}catch(e){}
+  if(window.CW_ADMIN_CFG){CFG_SRC='set in admin.html';return window.CW_ADMIN_CFG;}
+  for(const f of ['index.html','./']){
+    try{
+      const r=await fetch(f,{cache:'no-store'});if(!r.ok)continue;
+      const html=await r.text();
+      const m=html.match(/FIREBASE_CONFIG\s*=\s*(\{[\s\S]*?\})\s*;/);
+      if(m){CFG_SRC='read from the game\'s index.html (project '+'%P'+')';return parseCfg(m[1]);}
+    }catch(e){}
+  }
+  return null;
+}
+
+async function boot(){
+  let cfg=await findCfg();
+  if(!cfg){$('#loginMsg').textContent='Firebase settings not found.';$('#cfgBox').classList.remove('hide');return;}
+  CFG_SRC=CFG_SRC.replace('%P',cfg.projectId);
+  try{
+    if(!window.firebase){for(const m of ['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'])await loadJS(SDK+m);}
+  }catch(e){$('#loginMsg').textContent='Could not load Firebase. Check your internet connection or ad blocker.';return;}
+  fb=window.firebase;
+  const app=fb.apps.find(a=>a.name==='cwadmin')||fb.initializeApp(cfg,'cwadmin');
+  auth=app.auth();db=app.firestore();
+  $('#loginMsg').textContent='Sign in with the Google account you use for Firebase.';
+  $('#gBtn').classList.remove('hide');
+  auth.onAuthStateChanged(u=>{
+    if(u&&!u.isAnonymous){ME=u;start();}
+    else{ME=null;$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#outBtn').classList.add('hide');$('#who').textContent='';}
+  });
+}
+$('#gBtn').onclick=async()=>{
+  const p=new fb.auth.GoogleAuthProvider();
+  try{await auth.signInWithPopup(p);}catch(e){
+    if(/popup/i.test(e.code||''))return auth.signInWithRedirect(p);
+    $('#loginMsg').innerHTML=esc(e.code==='auth/unauthorized-domain'?'This website isn\'t allowed to sign in yet. In Firebase console → Authentication → Settings → Authorized domains, add '+location.hostname+'.':(e.message||e));
+  }
+};
+$('#cfgSave').onclick=()=>{try{const c=parseCfg($('#cfgIn').value);localStorage.setItem('cwadm_cfg',JSON.stringify(c));location.reload();}catch(e){alert('That doesn\'t look right: '+e.message);}};
+$('#cfgReset').onclick=()=>{localStorage.removeItem('cwadm_cfg');location.reload();};
+$('#outBtn').onclick=()=>auth.signOut();
+
+// ---- start ----
+async function start(){
+  $('#login').classList.add('hide');$('#app').classList.remove('hide');$('#outBtn').classList.remove('hide');
+  $('#who').textContent=ME.email||ME.uid;
+  $('#suEmail').textContent=ME.email||'(no email)';$('#suUid').textContent=ME.uid;
+  $('#cfgSrc').textContent='Settings '+CFG_SRC+'.';
+  $('#rulesSnip').textContent=rulesSnip();
+  await checkAdmin();
+  await Promise.all([loadUsers(true),loadRooms(),loadReports()]);
+  await loadWeek();
+  renderOverview();
+}
+function rulesSnip(){return `    // ---- Capital Wars admin (admin.html) ----
+    function cwAdmin() {
+      return request.auth != null && request.auth.uid in [
+        '${ME.uid}'
+      ];
+    }
+    match /{document=**} {
+      allow read, write: if cwAdmin();
+    }
+    // ---- end admin ----`;}
+async function checkAdmin(){
+  try{await db.collection('reports').limit(1).get();ADMIN=true;}
+  catch(e){ADMIN=false;}
+  $('#suState').innerHTML=ADMIN?'<span class="tag g">✓ Admin access is on</span>':'<span class="tag r">Admin access is off</span> <span class="mu sm">Follow the steps below.</span>';
+  if(!ADMIN)msg('You can see players and the leaderboard, but reports, chat and admin buttons need admin access. Open <a href="#" onclick="tab(\'su\');return false" style="color:inherit">🔑 Admin setup</a> (one-time, 2 minutes).','ok');
+}
+
+// ---- tabs ----
+function tab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!=='t-'+t));}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t);};
+
+// ---- players ----
+function gamesOf(u){const st=u.data&&u.data.stats;if(!st||typeof st!=='object')return null;for(const k of ['games','played','g','total','gp'])if(typeof st[k]==='number')return st[k];return null;}
+function winsOf(u){const st=u.data&&u.data.stats;if(!st)return null;for(const k of ['wins','won','w'])if(typeof st[k]==='number')return st[k];return null;}
+function addUser(d){const u=Object.assign({uid:d.id},d.data());if(!S.byUid[u.uid])S.users.push(u);else Object.assign(S.byUid[u.uid],u);S.byUid[u.uid]=S.byUid[u.uid]||u;return u;}
+async function loadUsers(reset){
+  if(reset){S.users=[];S.byUid={};S.cursor=null;S.done=false;}
+  if(S.done)return;
+  $('#plMore').disabled=true;
+  try{
+    let q=db.collection('users').orderBy('points','desc').limit(PAGE);
+    if(S.cursor)q=q.startAfter(S.cursor);
+    const snap=await q.get();
+    snap.docs.forEach(addUser);
+    S.cursor=snap.docs[snap.docs.length-1]||S.cursor;
+    if(snap.size<PAGE)S.done=true;
+  }catch(e){showErr(e,'load players');}
+  $('#plMore').disabled=S.done;$('#plMore').textContent=S.done?'All loaded':'Load more';
+  renderPlayers();
+}
+$('#plMore').onclick=()=>loadUsers(false).then(renderOverview);
+$('#q').oninput=renderPlayers;$('#flt').onchange=renderPlayers;
+document.querySelector('#t-pl thead').onclick=e=>{const s=e.target.dataset.s;if(!s)return;if(S.sort===s)S.dir*=-1;else{S.sort=s;S.dir=s==='nick'?1:-1;}renderPlayers();};
+function sortVal(u,k){switch(k){case 'nick':return (u.nick||'~').toLowerCase();case 'games':return gamesOf(u)??-1;case 'friends':return (u.friends||[]).length;case 'last':return ms(u.lastScoreAt);case 'i':case 'points':return +u.points||0;default:return +u[k]||0;}}
+function filtered(){
+  const q=$('#q').value.trim().toLowerCase(),f=$('#flt').value;
+  return S.users.filter(u=>{
+    if(q&&!((u.nick||'').toLowerCase().includes(q)||u.uid.toLowerCase().includes(q)||(u.inviteCode||'').toLowerCase()===q))return false;
+    if(f==='pts'&&!(u.points>0))return false;if(f==='zero'&&u.points>0)return false;
+    if(f==='inv'&&!u.invitedBy)return false;if(f==='fr'&&!(u.friends||[]).length)return false;
+    return true;});
+}
+function renderPlayers(){
+  const L=filtered().sort((a,b)=>{const x=sortVal(a,S.sort),y=sortVal(b,S.sort);return (x<y?-1:x>y?1:0)*S.dir;});
+  const byPts=[...S.users].sort((a,b)=>(b.points||0)-(a.points||0));const pos={};byPts.forEach((u,i)=>pos[u.uid]=i+1);
+  $('#plBody').innerHTML=L.map(u=>{const r=rank(u.points),g=gamesOf(u);return `<tr data-u="${esc(u.uid)}">
+    <td class="mu">${pos[u.uid]}</td>
+    <td>${r[1]} <b>${esc(u.nick||'(no nickname)')}</b>${u.nickAuto?' <span class="tag">auto</span>':''}${u.invitedBy?' <span class="tag b">invited</span>':''}</td>
+    <td class="n">${(u.points||0).toLocaleString()}</td>
+    <td class="n hm">${S.week&&u.weekKey===S.week?(u.weekPoints||0):'–'}</td>
+    <td class="n hm">${g??'–'}</td>
+    <td class="n hm">${(u.friends||[]).length}</td>
+    <td class="mu">${ago(u.lastScoreAt)}</td></tr>`;}).join('')||`<tr><td colspan="7" class="empty">No players${$('#q').value?' match':' yet'}.</td></tr>`;
+  $('#plNote').textContent=`Showing ${L.length} of ${S.users.length} loaded${S.done?'':' (sorted by points — press Load more for the rest)'}. Tap a player for details.`;
+}
+$('#plBody').onclick=e=>{const tr=e.target.closest('tr[data-u]');if(tr)openPlayer(tr.dataset.u);};
+
+$('#csvBtn').onclick=()=>{
+  const rows=[['uid','nick','points','rank','weekKey','weekPoints','friends','invitedBy','inviteCode','lastWin']];
+  filtered().forEach(u=>rows.push([u.uid,u.nick||'',u.points||0,rank(u.points)[2],u.weekKey||'',u.weekPoints||0,(u.friends||[]).length,u.invitedBy||'',u.inviteCode||'',ms(u.lastScoreAt)?new Date(ms(u.lastScoreAt)).toISOString():'']));
+  const csv=rows.map(r=>r.map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='capital-wars-players.csv';a.click();
+};
+
+function nickOf(uid){const u=S.byUid[uid];return u?(u.nick||'(no nickname)'):uid.slice(0,8)+'…';}
+function short(o){try{const c=JSON.parse(JSON.stringify(o,(k,v)=>v&&v.toMillis?new Date(v.toMillis()).toISOString():v));return JSON.stringify(c,null,1);}catch(e){return String(o);}}
+async function openPlayer(uid){
+  let u=S.byUid[uid];
+  try{const d=await db.collection('users').doc(uid).get();if(d.exists)u=addUser(d);}catch(e){}
+  if(!u)return;
+  const r=rank(u.points),g=gamesOf(u),w=winsOf(u);
+  const fr=(u.friends||[]).map(f=>`<a href="#" data-op="${esc(f)}" style="color:var(--bl)">${esc(nickOf(f))}</a>`).join(', ')||'—';
+  const {data,...rest}=u;
+  $('#mbox').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">${r[1]} ${esc(u.nick||'(no nickname)')}</h2><button class="btn sm" data-x>✕</button></div>
+  <p class="mu sm" style="margin:4px 0 12px">${r[2]} · ${(u.points||0).toLocaleString()} points</p>
+  <dl>
+   <dt>UID</dt><dd><code>${esc(u.uid)}</code> <button class="btn sm" data-cp="${esc(u.uid)}">Copy</button></dd>
+   <dt>Nickname</dt><dd>${esc(u.nick||'—')} ${u.nickAuto?'<span class="tag">automatic</span>':''}</dd>
+   <dt>This week</dt><dd>${esc(u.weekPoints||0)} pts <span class="mu">(${esc(u.weekKey||'—')})</span></dd>
+   <dt>Games / wins</dt><dd>${g??'–'} / ${w??'–'}</dd>
+   <dt>Last win</dt><dd>${when(u.lastScoreAt)}${u.lastResult?'<br><span class="mu sm">'+esc(typeof u.lastResult==='string'?u.lastResult:JSON.stringify(u.lastResult)).slice(0,200)+'</span>':''}</dd>
+   <dt>Invite code</dt><dd>${esc(u.inviteCode||'—')}</dd>
+   <dt>Invited by</dt><dd>${u.invitedBy?`<a href="#" data-op="${esc(u.invitedBy)}" style="color:var(--bl)">${esc(nickOf(u.invitedBy))}</a>`:'—'}</dd>
+   <dt>Friends (${(u.friends||[]).length})</dt><dd>${fr}</dd>
+  </dl>
+  <div class="row" style="margin-bottom:12px">
+   <button class="btn sm" data-a="nick" ${ADMIN?'':'disabled'}>✏ Rename</button>
+   <button class="btn sm" data-a="pts" ${ADMIN?'':'disabled'}>🔢 Set points</button>
+   <button class="btn sm rd" data-a="hide" ${ADMIN?'':'disabled'}>🧹 Reset score</button>
+  </div>
+  ${ADMIN?'':'<p class="sm mu">Admin buttons turn on after the 🔑 Admin setup step.</p>'}
+  <details><summary class="mu sm" style="cursor:pointer">Raw account data</summary><pre>${esc(short(rest))}</pre>${data?`<p class="sm mu">Synced game data (stats, levels, settings):</p><pre>${esc(short(data))}</pre>`:''}</details>`;
+  $('#modal').classList.add('on');
+  $('#mbox').onclick=async e=>{
+    const t=e.target;
+    if(t.dataset.x!=null)return closeM();
+    if(t.dataset.cp)return copy(t.dataset.cp);
+    if(t.dataset.op){e.preventDefault();return openPlayer(t.dataset.op);}
+    if(t.dataset.a==='nick')return rename(u);
+    if(t.dataset.a==='pts')return setPts(u);
+    if(t.dataset.a==='hide')return toggleHide(u);
+  };
+}
+function closeM(){$('#modal').classList.remove('on');}
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeM();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM();});
+
+async function rename(u){
+  const n=prompt('New nickname (2–16 letters, numbers, _ or spaces). The player can change it again for free.',u.nick||'');
+  if(n==null)return;const nick=n.trim().replace(/\s+/g,' ');
+  if(!/^[\p{L}\p{N}_ ]{2,16}$/u.test(nick))return alert('2–16 characters: letters, numbers, _ and spaces only.');
+  const key=nick.toLowerCase();
+  try{
+    await db.runTransaction(async tx=>{
+      const nr=db.collection('nicks').doc(key),ns=await tx.get(nr);
+      if(ns.exists&&ns.data().uid!==u.uid)throw new Error('That nickname is already taken.');
+      if(u.nick&&u.nick.toLowerCase()!==key)tx.delete(db.collection('nicks').doc(u.nick.toLowerCase()));
+      tx.set(nr,{uid:u.uid});
+      tx.update(db.collection('users').doc(u.uid),{nick,nickAuto:true});
+    });
+    toast('Renamed to '+nick);openPlayer(u.uid);renderPlayers();
+  }catch(e){permErr(e)?showErr(e,'rename'):alert(e.message);}
+}
+async function setPts(u){
+  const n=prompt(`Set total ranking points for ${u.nick||u.uid} (now ${u.points||0}):`,u.points||0);if(n==null)return;
+  const p=Math.max(0,Math.floor(+n));if(isNaN(p))return;
+  if(!confirm(`Set ${u.nick||'this player'} to ${p} points? Weekly points are left as they are.`))return;
+  try{await db.collection('users').doc(u.uid).update({points:p});toast('Points updated');openPlayer(u.uid);renderPlayers();}catch(e){showErr(e,'change points');}
+}
+async function toggleHide(u){
+  if(!confirm(`Reset ${u.nick||'this player'}'s score? Total and weekly points go to 0 and they leave this week's board. They can still play and earn points again.`))return;
+  try{
+    const b=db.batch();
+    b.update(db.collection('users').doc(u.uid),{points:0,weekPoints:0});
+    if(u.weekKey)b.delete(db.collection('lbw').doc(u.weekKey).collection('s').doc(u.uid));
+    await b.commit();toast('Score reset');openPlayer(u.uid);renderPlayers();loadWeek();
+  }catch(e){showErr(e,'reset this score');}
+}
+
+// ---- weekly board ----
+async function loadWeek(){
+  const keys={};S.users.forEach(u=>{if(u.weekKey)keys[u.weekKey]=1;});
+  S.week=Object.keys(keys).sort().pop()||null;
+  if(!S.week){$('#wkList').innerHTML='<div class="empty">No weekly scores yet.</div>';return;}
+  $('#wkTitle').textContent='This week · '+S.week;
+  try{
+    const snap=await db.collection('lbw').doc(S.week).collection('s').orderBy('pts','desc').limit(100).get();
+    S.wk=snap.docs.map(d=>Object.assign({uid:d.id},d.data()));
+    $('#wkList').innerHTML=S.wk.map((e,i)=>`<div class="row" style="justify-content:space-between;cursor:pointer" data-op="${esc(e.uid)}"><span><b style="display:inline-block;width:28px" class="mu">${i+1}</b>${rank(e.total??S.byUid[e.uid]?.points)[1]} ${esc(e.nick||nickOf(e.uid))}</span><b>${esc(e.pts||0)}</b></div>`).join('')||'<div class="empty">Nobody has scored this week yet.</div>';
+  }catch(e){$('#wkList').innerHTML=`<div class="empty">Couldn't load: ${esc(e.message)}</div>`;}
+  renderPlayers();renderOverview();
+}
+$('#wkList').onclick=e=>{const r=e.target.closest('[data-op]');if(r)openPlayer(r.dataset.op);};
+
+// ---- rooms ----
+async function loadRooms(){
+  try{
+    const snap=await db.collection('rooms').limit(100).get();
+    S.rooms=snap.docs.map(d=>Object.assign({code:d.id},d.data()));
+    await Promise.all(S.rooms.map(async r=>{try{const s=await db.collection('rooms').doc(r.code).collection('st').doc('s').get();if(s.exists){const x=s.data();delete x.d;r.st=x;}}catch(e){}}));
+    S.rooms.sort((a,b)=>roomTime(b)-roomTime(a));
+  }catch(e){S.rooms=[];if(!permErr(e))showErr(e,'load rooms');}
+  renderRooms();
+}
+function roomTime(r){return ms(r.st&&r.st.at)||ms(r.at)||ms(r.created)||ms(r.createdAt)||0;}
+function renderRooms(){
+  $('#rmList').innerHTML=S.rooms.map(r=>{
+    const seats=(r.seats||[]).map(s=>`<span class="tag ${s.uid===r.host?'y':''}">${s.uid===r.host?'👑 ':''}${esc(s.nick||'?')}</span>`).join(' ');
+    const st=r.st;const over=st&&st.over;
+    const stat=over?'<span class="tag">finished</span>':r.status==='playing'?'<span class="tag g">playing</span>':'<span class="tag b">lobby</span>';
+    const old=roomTime(r)&&Date.now()-roomTime(r)>86400000;
+    const s=r.set||{};
+    return `<div class="card"><div class="row" style="justify-content:space-between"><div class="row"><b style="font-size:18px;letter-spacing:2px">${esc(r.code)}</b>${stat}${old?'<span class="tag r">inactive &gt;1 day</span>':''}</div><span class="mu sm">${ago(roomTime(r))}</span></div>
+      <p style="margin:8px 0">${seats||'<span class="mu">no seats</span>'} <span class="mu sm">${(r.seats||[]).length}/${esc(r.max||'?')} seats</span></p>
+      <p class="mu sm" style="margin:0 0 8px">${st&&st.round!=null?`Round ${esc(st.round)} · turn of seat ${esc(st.turn??'–')} · `:''}${[s.region,s.size,s.fog?'fog':'',s.timer?('⏱ '+s.timer+'s'):''].filter(Boolean).map(esc).join(' · ')}</p>
+      <div class="row"><button class="btn sm" data-chat="${esc(r.code)}" ${ADMIN?'':'disabled'}>💬 Chat</button><button class="btn sm rd" data-del="${esc(r.code)}" ${ADMIN?'':'disabled'}>🗑 Delete room</button></div></div>`;
+  }).join('')||'<div class="card empty">No online rooms right now.</div>';
+  $('#k-rm').textContent=S.rooms.filter(r=>!(r.st&&r.st.over)).length;
+}
+$('#rmRef').onclick=()=>loadRooms();
+$('#rmList').onclick=async e=>{
+  const c=e.target.dataset.chat,d=e.target.dataset.del;
+  if(c)return openChat(c);
+  if(d&&confirm(`Delete room ${d}? Players inside will be dropped from the game.`)){
+    try{
+      const ref=db.collection('rooms').doc(d);
+      for(const sub of ['chat','st']){const s=await ref.collection(sub).get();const b=db.batch();s.docs.forEach(x=>b.delete(x.ref));if(s.size)await b.commit();}
+      await ref.delete();toast('Room deleted');loadRooms();
+    }catch(e){showErr(e,'delete the room');}
+  }
+};
+async function openChat(code){
+  $('#mbox').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">💬 Chat · ${esc(code)}</h2><button class="btn sm" data-x>✕</button></div><p class="mu sm">Loading…</p>`;
+  $('#modal').classList.add('on');$('#mbox').onclick=e=>{if(e.target.dataset.x!=null)closeM();if(e.target.dataset.op){e.preventDefault();openPlayer(e.target.dataset.op);}};
+  try{
+    const s=await db.collection('rooms').doc(code).collection('chat').get();
+    const m=s.docs.map(d=>d.data()).sort((a,b)=>ms(a.at)-ms(b.at));
+    $('#mbox').querySelector('p').outerHTML=`<div class="chat">${m.map(x=>`<p><span class="mu sm">${ms(x.at)?new Date(ms(x.at)).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''}</span> <a href="#" data-op="${esc(x.uid||'')}" style="color:${esc(x.col||'var(--gd)')};font-weight:600">${esc(x.nick||'?')}</a>: ${esc(x.t||x.text||'')}</p>`).join('')||'<p class="mu">No messages.</p>'}</div>`;
+  }catch(e){$('#mbox').querySelector('p').textContent='Could not load chat: '+(permErr(e)?'needs admin access (see Admin setup).':e.message);}
+}
+
+// ---- reports ----
+function repTime(r){return ms(r.at)||ms(r.t)||ms(r.time)||ms(r.created)||0;}
+async function loadReports(){
+  if(!ADMIN){$('#rpList').innerHTML='<div class="empty">Reports need admin access. See 🔑 Admin setup.</div>';$('#k-rp').textContent='–';return;}
+  try{
+    const s=await db.collection('reports').limit(300).get();
+    S.reports=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>repTime(b)-repTime(a));
+  }catch(e){showErr(e,'load reports');}
+  renderReports();
+}
+const KIND={bug:['🐞','r'],idea:['💡','y'],player:['🚩','r'],other:['💬','']};
+function renderReports(){
+  const k=$('#rpKind').value;const L=S.reports.filter(r=>!k||r.kind===k);
+  const known=['id','kind','text','msg','t','at','ver','v','version','dev','device','scr','screen','uid','nick','about','target','by'];
+  $('#rpList').innerHTML=L.map(r=>{
+    const kd=KIND[r.kind]||['📝',''];
+    const txt=r.text??r.msg??(typeof r.t==='string'?r.t:'');
+    const extra=Object.keys(r).filter(x=>!known.includes(x));
+    const who=r.uid||r.by;const tgt=r.about||r.target;
+    return `<div><div class="row" style="justify-content:space-between"><span class="row"><span class="tag ${kd[1]}">${kd[0]} ${esc(r.kind||'report')}</span><span class="mu sm">${ago(repTime(r))}</span></span><button class="btn sm rd" data-del="${esc(r.id)}">✓ Done (delete)</button></div>
+    <p style="margin:6px 0;white-space:pre-wrap">${esc(txt)||'<span class="mu">(no text)</span>'}</p>
+    <p class="mu sm" style="margin:0">${[r.ver??r.v??r.version?('v'+(r.ver??r.v??r.version)):'',r.dev??r.device,r.scr??r.screen].filter(Boolean).map(esc).join(' · ')}
+    ${who?` · from <a href="#" data-op="${esc(who)}" style="color:var(--bl)">${esc(r.nick||nickOf(who))}</a>`:''}${tgt?` · about <a href="#" data-op="${esc(tgt)}" style="color:var(--bl)">${esc(nickOf(tgt))}</a>`:''}
+    ${extra.length?' · '+extra.map(x=>esc(x)+': '+esc(typeof r[x]==='object'?JSON.stringify(r[x]):r[x]).slice(0,80)).join(' · '):''}</p></div>`;
+  }).join('')||'<div class="empty">No reports. 🎉</div>';
+  $('#k-rp').textContent=S.reports.length;
+  $('#rpBd').textContent=S.reports.length;$('#rpBd').classList.toggle('hide',!S.reports.length);
+}
+$('#rpKind').onchange=renderReports;$('#rpRef').onclick=loadReports;
+$('#rpList').onclick=async e=>{
+  const op=e.target.dataset.op;if(op){e.preventDefault();return openPlayer(op);}
+  const id=e.target.dataset.del;if(!id)return;
+  try{await db.collection('reports').doc(id).delete();S.reports=S.reports.filter(r=>r.id!==id);renderReports();toast('Report removed');}catch(e){showErr(e,'delete the report');}
+};
+
+// ---- overview ----
+async function renderOverview(){
+  const U=S.users,now=Date.now();
+  $('#k-tot').textContent=U.length+(S.done?'':'+');
+  try{const c=await db.collection('users').count().get();$('#k-tot').textContent=c.data().count.toLocaleString();}catch(e){}
+  $('#k-act1').textContent=U.filter(u=>now-ms(u.lastScoreAt)<86400000).length;
+  $('#k-act7').textContent=U.filter(u=>now-ms(u.lastScoreAt)<7*86400000).length;
+  $('#k-wk').textContent=S.wk.length;
+  const cnt=RANKS.map(r=>[r,U.filter(u=>rank(u.points)===r).length]).reverse();
+  const mx=Math.max(1,...cnt.map(c=>c[1]));
+  $('#rankBars').innerHTML=cnt.map(([r,n])=>`<div class="bar"><span>${r[1]} ${r[2]}</span><i style="width:${n/mx*100}%"></i><em>${n}</em></div>`).join('');
+  const rec=U.filter(u=>ms(u.lastScoreAt)).sort((a,b)=>ms(b.lastScoreAt)-ms(a.lastScoreAt)).slice(0,10);
+  $('#recent').innerHTML=rec.map(u=>`<div class="row" style="justify-content:space-between;cursor:pointer" data-op="${esc(u.uid)}"><span>${rank(u.points)[1]} <b>${esc(u.nick||'(no nickname)')}</b> <span class="mu sm">${(u.points||0)} pts</span></span><span class="mu sm">${ago(u.lastScoreAt)}</span></div>`).join('')||'<div class="empty">No wins recorded yet.</div>';
+  $('#ovNote').textContent=S.done?'':`Activity numbers are based on the top ${U.length} players loaded. Open 👥 Players → Load more for everyone.`;
+}
+$('#recent').onclick=e=>{const r=e.target.closest('[data-op]');if(r)openPlayer(r.dataset.op);};
+$('#cpUid').onclick=()=>copy(ME.uid);$('#cpRules').onclick=()=>copy(rulesSnip());
+
+boot();
+</script>
+</body>
+</html>
